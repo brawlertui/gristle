@@ -6,7 +6,7 @@ A toolkit for terminal apps that look designed.
 
 ## The idea
 
-Terminal apps are quick, light and work anywhere. Many of them also look like an afterthought. Gristle aims to make the good-looking version the easy one:
+Terminal apps are quick, light and work anywhere. Gristle makes it easy to build ones that look good too:
 
 - **Good looks by default.** Spacing, colour and type that work before you change anything
 - **Smooth movement.** Things slide and fade, and stop when you ask for less motion
