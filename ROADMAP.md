@@ -1,14 +1,14 @@
 # Roadmap
 
-The one plan for Gristle. A box is ticked when the thing works, not when it's written.
+The one plan for Gristle. A box is ticked when the thing works, or the decision is made.
 
 ## To decide first
 
-- [ ] The language it's written in. Suggested: Rust
+- [x] The language it's written in: Rust
 - [ ] Its own drawing code, or built on an existing library with credit. Suggested: try a small one of its own first, then compare
-- [ ] A name for the demo app
+- [x] A name for the demo app: Domino
 
-## The demo app
+## The demo app: Domino
 
 One app for the start and end of a session: what was I working on, what changed, and is it safely saved? It has three views, one key apart, built one version at a time. Each version is useful by itself.
 
@@ -16,9 +16,9 @@ It's made only with Gristle's own parts. If the app needs something, the toolkit
 
 ## Version 0.1: Projects
 
-The app:
+Domino:
 
-- [ ] Shows every project in the folders you choose, and which have unsaved work
+- [ ] Shows every project in the folders you choose, each as a tile. Its dots show how much work isn't saved yet
 - [ ] Opens the one you pick
 - [ ] Only looks. It never changes a project
 
