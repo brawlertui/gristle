@@ -7,6 +7,15 @@ The one plan for Gristle. A box is ticked when the thing works, or the decision 
 - [x] Written in Rust
 - [x] Built on [Ratatui](https://ratatui.rs), with thanks. It draws to the terminal; Gristle adds the look, the controls, and the mouse and keyboard handling
 
+## First: write once, run in both
+
+You describe an app once. Gristle shows it in a terminal, and [Rumble](https://github.com/jupitermission/rumble) shows it in a window of its own. This comes first because it decides how everything else is built.
+
+- [ ] One page with a slider, a switch, a list and a button works the same way in both
+- [ ] The same for a text box, a long page and several pages
+- [ ] Each app can add drawing of its own, where a terminal and a window should differ
+- [ ] A decision, once a real app has tried it: build everything this way, or keep it for settings pages
+
 ## Version 0.1: The gallery
 
 One app that shows every part on one screen, to try them out and see a theme change everywhere at once.
@@ -56,6 +65,8 @@ An app for the middle of a session: what's running, and where? Domino looks afte
 - [ ] More parts: tables, tabs, menus and charts
 - [ ] A starter template, to begin a new app with one command
 - [ ] Tested on macOS
+- [ ] Better in [Ruckus](https://github.com/jupitermission/ruckus): smooth movement, sharp pictures and different sizes of text. Apps still work in any other terminal
+- [ ] A drawing engine made for both letters and pixels, if Ratatui's grid of letters starts to hold apps back
 
 ## Not planned
 
