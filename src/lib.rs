@@ -9,7 +9,8 @@ pub use ratatui::{
 #[cfg(feature = "terminal")]
 pub mod terminal;
 
-#[derive(Clone, Copy)]
+/// One set of colours for everything.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Theme {
     pub window: Color,
     pub low: Color,
@@ -23,21 +24,159 @@ pub struct Theme {
     pub chosen: Color,
 }
 
+impl Theme {
+    /// Every theme that comes with Gristle, by name. The first is the default.
+    /// The colours are other people's work: see THEMES.md.
+    pub const ALL: [(&str, Theme); 10] = [
+        ("Tokyo Night", Theme::TOKYO_NIGHT),
+        ("Catppuccin", Theme::CATPPUCCIN),
+        ("Gruvbox", Theme::GRUVBOX),
+        ("Nord", Theme::NORD),
+        ("Dracula", Theme::DRACULA),
+        ("Rosé Pine", Theme::ROSE_PINE),
+        ("Everforest", Theme::EVERFOREST),
+        ("Kanagawa", Theme::KANAGAWA),
+        ("Catppuccin Latte", Theme::CATPPUCCIN_LATTE),
+        ("Gruvbox Light", Theme::GRUVBOX_LIGHT),
+    ];
+
+    pub const TOKYO_NIGHT: Theme = Theme {
+        window: Color::from_u32(0x1a1b26),
+        low: Color::from_u32(0x16161e),
+        raised: Color::from_u32(0x292e42),
+        edge: Color::from_u32(0x363b54),
+        text: Color::from_u32(0xc0caf5),
+        soft: Color::from_u32(0xa9b1d6),
+        quiet: Color::from_u32(0x9aa5ce),
+        accent: Color::from_u32(0x7aa2f7),
+        on_accent: Color::from_u32(0x16161e),
+        chosen: Color::from_u32(0x29355a),
+    };
+
+    /// The Mocha flavour.
+    pub const CATPPUCCIN: Theme = Theme {
+        window: Color::from_u32(0x1e1e2e),
+        low: Color::from_u32(0x181825),
+        raised: Color::from_u32(0x313244),
+        edge: Color::from_u32(0x45475a),
+        text: Color::from_u32(0xcdd6f4),
+        soft: Color::from_u32(0xbac2de),
+        quiet: Color::from_u32(0xa6adc8),
+        accent: Color::from_u32(0xcba6f7),
+        on_accent: Color::from_u32(0x11111b),
+        chosen: Color::from_u32(0x313244),
+    };
+
+    pub const GRUVBOX: Theme = Theme {
+        window: Color::from_u32(0x282828),
+        low: Color::from_u32(0x1d2021),
+        raised: Color::from_u32(0x3c3836),
+        edge: Color::from_u32(0x504945),
+        text: Color::from_u32(0xebdbb2),
+        soft: Color::from_u32(0xd5c4a1),
+        quiet: Color::from_u32(0xbdae93),
+        accent: Color::from_u32(0xfabd2f),
+        on_accent: Color::from_u32(0x282828),
+        chosen: Color::from_u32(0x3c3836),
+    };
+
+    pub const NORD: Theme = Theme {
+        window: Color::from_u32(0x2e3440),
+        low: Color::from_u32(0x3b4252),
+        raised: Color::from_u32(0x434c5e),
+        edge: Color::from_u32(0x4c566a),
+        text: Color::from_u32(0xeceff4),
+        soft: Color::from_u32(0xe5e9f0),
+        quiet: Color::from_u32(0xd8dee9),
+        accent: Color::from_u32(0x88c0d0),
+        on_accent: Color::from_u32(0x2e3440),
+        chosen: Color::from_u32(0x434c5e),
+    };
+
+    /// Its own grey is too faint for notes, so `quiet` is a shade between that and its white.
+    pub const DRACULA: Theme = Theme {
+        window: Color::from_u32(0x282a36),
+        low: Color::from_u32(0x282a36),
+        raised: Color::from_u32(0x44475a),
+        edge: Color::from_u32(0x6272a4),
+        text: Color::from_u32(0xf8f8f2),
+        soft: Color::from_u32(0xf8f8f2),
+        quiet: Color::from_u32(0xc3c9d8),
+        accent: Color::from_u32(0xbd93f9),
+        on_accent: Color::from_u32(0x282a36),
+        chosen: Color::from_u32(0x44475a),
+    };
+
+    pub const ROSE_PINE: Theme = Theme {
+        window: Color::from_u32(0x191724),
+        low: Color::from_u32(0x1f1d2e),
+        raised: Color::from_u32(0x26233a),
+        edge: Color::from_u32(0x403d52),
+        text: Color::from_u32(0xe0def4),
+        soft: Color::from_u32(0xe0def4),
+        quiet: Color::from_u32(0x908caa),
+        accent: Color::from_u32(0xc4a7e7),
+        on_accent: Color::from_u32(0x191724),
+        chosen: Color::from_u32(0x26233a),
+    };
+
+    /// The hard contrast version.
+    pub const EVERFOREST: Theme = Theme {
+        window: Color::from_u32(0x272e33),
+        low: Color::from_u32(0x1e2326),
+        raised: Color::from_u32(0x2e383c),
+        edge: Color::from_u32(0x414b50),
+        text: Color::from_u32(0xd3c6aa),
+        soft: Color::from_u32(0xd3c6aa),
+        quiet: Color::from_u32(0x9da9a0),
+        accent: Color::from_u32(0xa7c080),
+        on_accent: Color::from_u32(0x1e2326),
+        chosen: Color::from_u32(0x2e383c),
+    };
+
+    pub const KANAGAWA: Theme = Theme {
+        window: Color::from_u32(0x1f1f28),
+        low: Color::from_u32(0x16161d),
+        raised: Color::from_u32(0x2a2a37),
+        edge: Color::from_u32(0x54546d),
+        text: Color::from_u32(0xdcd7ba),
+        soft: Color::from_u32(0xc8c093),
+        quiet: Color::from_u32(0x9cabca),
+        accent: Color::from_u32(0x7e9cd8),
+        on_accent: Color::from_u32(0x16161d),
+        chosen: Color::from_u32(0x223249),
+    };
+
+    pub const CATPPUCCIN_LATTE: Theme = Theme {
+        window: Color::from_u32(0xeff1f5),
+        low: Color::from_u32(0xeff1f5),
+        raised: Color::from_u32(0xdce0e8),
+        edge: Color::from_u32(0xbcc0cc),
+        text: Color::from_u32(0x4c4f69),
+        soft: Color::from_u32(0x5c5f77),
+        quiet: Color::from_u32(0x5c5f77),
+        accent: Color::from_u32(0x8839ef),
+        on_accent: Color::from_u32(0xeff1f5),
+        chosen: Color::from_u32(0xdce0e8),
+    };
+
+    pub const GRUVBOX_LIGHT: Theme = Theme {
+        window: Color::from_u32(0xfbf1c7),
+        low: Color::from_u32(0xf2e5bc),
+        raised: Color::from_u32(0xebdbb2),
+        edge: Color::from_u32(0xbdae93),
+        text: Color::from_u32(0x3c3836),
+        soft: Color::from_u32(0x504945),
+        quiet: Color::from_u32(0x665c54),
+        accent: Color::from_u32(0xaf3a03),
+        on_accent: Color::from_u32(0xfbf1c7),
+        chosen: Color::from_u32(0xebdbb2),
+    };
+}
+
 impl Default for Theme {
-    /// A plain dark look, to be replaced with your own colours.
     fn default() -> Self {
-        Self {
-            window: Color::from_u32(0x14171a),
-            low: Color::from_u32(0x1a1e22),
-            raised: Color::from_u32(0x21262b),
-            edge: Color::from_u32(0x363d44),
-            text: Color::from_u32(0xe2e6ea),
-            soft: Color::from_u32(0xc6ccd2),
-            quiet: Color::from_u32(0x9aa4ae),
-            accent: Color::from_u32(0x5fb3d9),
-            on_accent: Color::from_u32(0x07202c),
-            chosen: Color::from_u32(0x1d313c),
-        }
+        Self::ALL[0].1
     }
 }
 
@@ -146,6 +285,12 @@ pub fn line(r: Rect, y: u16) -> Rect {
 impl Ui<'_> {
     pub fn area(&self) -> Rect {
         self.buf.area
+    }
+
+    /// Change every colour from here on. Call it before drawing anything else.
+    pub fn use_theme(&mut self, theme: Theme) {
+        self.theme = theme;
+        self.fill(self.buf.area, theme.window);
     }
 
     /// Claim the next place in the Tab order, and take the input if it is meant for this part.
@@ -298,9 +443,9 @@ impl Ui<'_> {
             ..r
         };
         let (track, knob, at) = if *on {
-            (self.theme.accent, self.theme.text, 4)
+            (self.theme.accent, self.theme.on_accent, 3)
         } else {
-            (self.theme.edge, self.theme.quiet, 0)
+            (self.theme.edge, self.theme.quiet, 1)
         };
         self.fill(s, track);
         self.fill(
@@ -502,6 +647,65 @@ mod tests {
             (on, level),
             (false, 100),
             "a drag stays with the slider it began on"
+        );
+    }
+
+    /// How far apart two colours are in brightness, from 1 to 21, as web pages are measured (WCAG).
+    fn contrast(a: Color, b: Color) -> f64 {
+        let light = |c| {
+            let Color::Rgb(r, g, b) = c else {
+                panic!("a theme colour must be exact")
+            };
+            let [r, g, b] = [r, g, b].map(|v| {
+                let v = f64::from(v) / 255.;
+                if v <= 0.04045 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            });
+            0.2126 * r + 0.7152 * g + 0.0722 * b
+        };
+        let (a, b) = (light(a), light(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    #[test]
+    fn every_theme_is_easy_to_read() {
+        let mut faint = Vec::new();
+        for (name, t) in Theme::ALL {
+            let mut pairs = vec![
+                ("words on accent", t.on_accent, t.accent, 4.5),
+                ("accent", t.accent, t.window, 4.5),
+                ("accent", t.accent, t.low, 4.5),
+                // Here it is only ever a line, not words.
+                ("accent", t.accent, t.raised, 3.),
+            ];
+            for ground in [t.window, t.low, t.raised, t.chosen] {
+                pairs.push(("text", t.text, ground, 4.5));
+                pairs.push(("soft", t.soft, ground, 4.5));
+                pairs.push(("quiet", t.quiet, ground, 4.5));
+            }
+            for (what, ink, ground, least) in pairs {
+                let c = contrast(ink, ground);
+                if c < least {
+                    faint.push(format!("{name}: {what} is only {c:.2} on {ground}"));
+                }
+            }
+        }
+        assert!(faint.is_empty(), "{faint:#?}");
+    }
+
+    #[test]
+    fn a_new_theme_reaches_the_whole_window() {
+        let mut buf = Buffer::empty(Rect::new(0, 0, 10, 3));
+        frame(&mut buf, Theme::NORD, &mut Memory::default(), None, |ui| {
+            ui.use_theme(Theme::GRUVBOX_LIGHT)
+        });
+        assert!(
+            buf.content
+                .iter()
+                .all(|c| c.bg == Theme::GRUVBOX_LIGHT.window)
         );
     }
 
