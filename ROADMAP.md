@@ -13,7 +13,7 @@ You describe an app once. Gristle shows it in a terminal, and [Rumble](https://g
 
 - [ ] One page with a slider, a switch, a list and a button works the same way in both
 - [ ] The same for a text box, a long page and several pages
-- [ ] Each app can add drawing of its own, where a terminal and a window should differ
+- [ ] Total freedom: use a look as it comes, change it, make your own, or draw everything yourself. Your own controls work with the keyboard and mouse just like ours
 - [ ] A decision, once a real app has tried it: build everything this way, or keep it for settings pages
 
 ## Version 0.1: The gallery
