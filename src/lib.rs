@@ -1,5 +1,7 @@
 //! Gristle decides what an app looks like and how it behaves.
 //! It draws into a grid of characters and never knows where that grid is shown.
+/// For its own parts, which can be drawn into `Ui::buf`.
+pub use ratatui;
 pub use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -7,6 +9,7 @@ pub use ratatui::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
+pub mod page;
 #[cfg(feature = "terminal")]
 pub mod terminal;
 
@@ -249,6 +252,8 @@ pub struct Memory {
     focus: usize,
     parts: usize,
     held: Option<usize>,
+    /// How far down a page is scrolled, when it is too tall to show at once.
+    from: u16,
 }
 
 pub struct Ui<'a> {
@@ -260,9 +265,12 @@ pub struct Ui<'a> {
     pub cursor: Option<(u16, u16)>,
 }
 
-struct Part {
-    live: bool,
-    input: Option<Input>,
+/// A control's place in the Tab order.
+pub struct Part {
+    /// Whether it has the keyboard.
+    pub live: bool,
+    /// What was asked of it, if anything. A press or a drag says which cell.
+    pub input: Option<Input>,
 }
 
 /// Handle one input, then draw what is true afterwards.
@@ -345,7 +353,8 @@ impl Ui<'_> {
     }
 
     /// Claim the next place in the Tab order, and take the input if it is meant for this part.
-    fn part(&mut self, r: Rect) -> Part {
+    /// Every control starts with this, and so can one of your own.
+    pub fn part(&mut self, r: Rect) -> Part {
         let id = self.next;
         self.next += 1;
         let input = match self.input {
@@ -363,6 +372,11 @@ impl Ui<'_> {
             live: self.memory.focus == id,
             input,
         }
+    }
+
+    /// Keep a key for this part, when it would otherwise move the keyboard to another.
+    pub fn keep(&mut self) {
+        self.input = None;
     }
 
     pub fn fill(&mut self, r: Rect, colour: Color) {
@@ -532,7 +546,15 @@ impl Ui<'_> {
             self.input = None;
         }
         self.named(r, part.live, name, note);
-        let at = *value * (wide - 1) / 100;
+        self.track(track, *value);
+        self.text_right(line(r, 0), &format!("{value}%"), self.theme.quiet);
+        before != *value
+    }
+
+    /// A slider's line, filled up to its handle.
+    pub fn track(&mut self, track: Rect, level: u16) {
+        let wide = track.width;
+        let at = level * wide.saturating_sub(1) / 100;
         self.text(track, &"━".repeat(wide.into()), self.theme.edge);
         self.text(
             Rect { width: at, ..track },
@@ -548,8 +570,6 @@ impl Ui<'_> {
             "█",
             self.theme.text,
         );
-        self.text_right(line(r, 0), &format!("{value}%"), self.theme.quiet);
-        before != *value
     }
 
     /// A box three lines high to type in.
