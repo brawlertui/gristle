@@ -1,6 +1,6 @@
 # Gristle
 
-A toolkit for terminal apps that look designed.
+A terminal application framework, for terminal apps that look designed.
 
 **Status: planning.** There's no code yet. What comes first is in the [roadmap](ROADMAP.md).
 
