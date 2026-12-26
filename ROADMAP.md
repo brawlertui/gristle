@@ -2,51 +2,47 @@
 
 The one plan for Gristle. A box is ticked when the thing works, or the decision is made.
 
-## To decide first
+## Decided
 
-- [x] The language it's written in: Rust
-- [ ] Its own drawing code, or built on an existing library with credit. Suggested: try a small one of its own first, then compare
-- [x] A name for the demo app: Domino
+- [x] Written in Rust
+- [x] Built on [Ratatui](https://ratatui.rs), with thanks. It draws to the terminal; Gristle adds the look, the controls, and the mouse and keyboard handling
 
-## The demo app: Domino
+## Version 0.1: The gallery
 
-One app for the start and end of a session: what was I working on, what changed, and is it safely saved? It has three views, one key apart, built one version at a time. Each version is useful by itself.
+One app that shows every part on one screen, to try them out and see a theme change everywhere at once.
 
-It's made only with Gristle's own parts. If the app needs something, the toolkit gets it.
-
-## Version 0.1: Projects
-
-Domino:
-
-- [ ] Shows every project in the folders you choose, each as a tile. Its dots show how much work isn't saved yet
-- [ ] Opens the one you pick
-- [ ] Only looks. It never changes a project
-
-The toolkit:
-
-- [ ] Draw text, boxes and colour without flicker
+- [ ] Parts: text, list, input box, button, switch, slider, panel and key hints
+- [ ] Every part works with both mouse and keyboard
+- [ ] Every part is checked against a saved picture of itself
+- [ ] Themes: one set of colours for everything
 - [ ] Layout that adapts when the window changes size
-- [ ] Keyboard and mouse input
-- [ ] Movement, with a setting to turn it off
-- [ ] Five parts: text, list, input box, button, panel
+- [ ] Typing in any language, including Japanese
 - [ ] The terminal is always left as it was found, even after a crash
+- [ ] A short example for each part
 - [ ] A guide that takes a newcomer from nothing to a running app
 
-## Version 0.2: Changes
+## Version 0.2: A real settings app
 
-- [ ] Shows what's different in a project, in plain English
-- [ ] Saves the changes (a Git commit), and sends them (a push), only when you ask
-- [ ] New parts: scrolling text, text with several lines, a question box
+[Tenrin Linux](https://github.com/jupitermission/tenrin-linux)'s Settings, made with Gristle. If it needs a part, Gristle gets it.
 
-## Version 0.3: Files
+- [ ] Several pages, with a list to move between them
+- [ ] New parts: scrolling, a question box, and messages for when something goes wrong
+- [ ] The same parts can be drawn outside a terminal, by [Rumble](https://github.com/jupitermission/rumble)
 
-- [ ] Browses a project's files, with previews of text and code
-- [ ] New parts: a folder tree, split panels
+## Version 0.3: Domino
+
+An app for the start and end of a session: what was I working on, what changed, and is it safely saved? It works on any Linux computer.
+
+- [ ] **Projects:** shows each one as a tile, with dots for work that isn't saved yet. This view only looks
+- [ ] **Changes:** shows what's different in plain English, and saves or sends it only when you ask
+- [ ] **Files:** browses a project, with previews
+- [ ] New parts: tiles, a folder tree and split panels
 
 ## Later
 
-- [ ] More parts: tables, tabs, menus, charts
-- [ ] Themes
+- [ ] Movement, with a setting to turn it off
+- [ ] More parts: tables, tabs, menus and charts
+- [ ] A starter template, to begin a new app with one command
 - [ ] Tested on macOS
 
 ## Not planned
