@@ -22,6 +22,10 @@ pub struct Theme {
     pub accent: Color,
     pub on_accent: Color,
     pub chosen: Color,
+    /// How well something is doing, such as a battery's charge. Never the only sign of it.
+    pub good: Color,
+    pub fair: Color,
+    pub bad: Color,
 }
 
 impl Theme {
@@ -51,6 +55,9 @@ impl Theme {
         accent: Color::from_u32(0x7aa2f7),
         on_accent: Color::from_u32(0x16161e),
         chosen: Color::from_u32(0x29355a),
+        good: Color::from_u32(0x9ece6a),
+        fair: Color::from_u32(0xe0af68),
+        bad: Color::from_u32(0xf7768e),
     };
 
     /// The Mocha flavour.
@@ -65,6 +72,9 @@ impl Theme {
         accent: Color::from_u32(0xcba6f7),
         on_accent: Color::from_u32(0x11111b),
         chosen: Color::from_u32(0x313244),
+        good: Color::from_u32(0xa6e3a1),
+        fair: Color::from_u32(0xf9e2af),
+        bad: Color::from_u32(0xf38ba8),
     };
 
     pub const GRUVBOX: Theme = Theme {
@@ -78,6 +88,9 @@ impl Theme {
         accent: Color::from_u32(0xfabd2f),
         on_accent: Color::from_u32(0x282828),
         chosen: Color::from_u32(0x3c3836),
+        good: Color::from_u32(0xb8bb26),
+        fair: Color::from_u32(0xfabd2f),
+        bad: Color::from_u32(0xfb4934),
     };
 
     pub const NORD: Theme = Theme {
@@ -91,6 +104,9 @@ impl Theme {
         accent: Color::from_u32(0x88c0d0),
         on_accent: Color::from_u32(0x2e3440),
         chosen: Color::from_u32(0x434c5e),
+        good: Color::from_u32(0xa3be8c),
+        fair: Color::from_u32(0xebcb8b),
+        bad: Color::from_u32(0xbf616a),
     };
 
     /// Its own grey is too faint for notes, so `quiet` is a shade between that and its white.
@@ -105,6 +121,9 @@ impl Theme {
         accent: Color::from_u32(0xbd93f9),
         on_accent: Color::from_u32(0x282a36),
         chosen: Color::from_u32(0x44475a),
+        good: Color::from_u32(0x50fa7b),
+        fair: Color::from_u32(0xf1fa8c),
+        bad: Color::from_u32(0xff5555),
     };
 
     pub const ROSE_PINE: Theme = Theme {
@@ -118,6 +137,9 @@ impl Theme {
         accent: Color::from_u32(0xc4a7e7),
         on_accent: Color::from_u32(0x191724),
         chosen: Color::from_u32(0x26233a),
+        good: Color::from_u32(0x9ccfd8),
+        fair: Color::from_u32(0xf6c177),
+        bad: Color::from_u32(0xeb6f92),
     };
 
     /// The hard contrast version.
@@ -132,6 +154,9 @@ impl Theme {
         accent: Color::from_u32(0xa7c080),
         on_accent: Color::from_u32(0x1e2326),
         chosen: Color::from_u32(0x2e383c),
+        good: Color::from_u32(0xa7c080),
+        fair: Color::from_u32(0xdbbc7f),
+        bad: Color::from_u32(0xe67e80),
     };
 
     pub const KANAGAWA: Theme = Theme {
@@ -145,6 +170,9 @@ impl Theme {
         accent: Color::from_u32(0x7e9cd8),
         on_accent: Color::from_u32(0x16161d),
         chosen: Color::from_u32(0x223249),
+        good: Color::from_u32(0x98bb6c),
+        fair: Color::from_u32(0xe6c384),
+        bad: Color::from_u32(0xe46876),
     };
 
     pub const CATPPUCCIN_LATTE: Theme = Theme {
@@ -158,6 +186,9 @@ impl Theme {
         accent: Color::from_u32(0x8839ef),
         on_accent: Color::from_u32(0xeff1f5),
         chosen: Color::from_u32(0xdce0e8),
+        good: Color::from_u32(0x40a02b),
+        fair: Color::from_u32(0xfe640b),
+        bad: Color::from_u32(0xd20f39),
     };
 
     pub const GRUVBOX_LIGHT: Theme = Theme {
@@ -171,6 +202,9 @@ impl Theme {
         accent: Color::from_u32(0xaf3a03),
         on_accent: Color::from_u32(0xfbf1c7),
         chosen: Color::from_u32(0xebdbb2),
+        good: Color::from_u32(0x79740e),
+        fair: Color::from_u32(0xb57614),
+        bad: Color::from_u32(0x9d0006),
     };
 }
 
@@ -685,6 +719,10 @@ mod tests {
                 pairs.push(("text", t.text, ground, 4.5));
                 pairs.push(("soft", t.soft, ground, 4.5));
                 pairs.push(("quiet", t.quiet, ground, 4.5));
+            }
+            // For bars and marks, whose shape says the same thing. Light themes have paler ones.
+            for (what, ink) in [("good", t.good), ("fair", t.fair), ("bad", t.bad)] {
+                pairs.push((what, ink, t.window, 2.5));
             }
             for (what, ink, ground, least) in pairs {
                 let c = contrast(ink, ground);
