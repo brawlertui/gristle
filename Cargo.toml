@@ -14,6 +14,7 @@ terminal = ["ratatui/crossterm"]
 
 [dependencies]
 ratatui = { version = "0.30", default-features = false, features = ["std", "underline-color", "layout-cache"] }
+unicode-segmentation = "1.13"
 
 [[example]]
 name = "parts"
