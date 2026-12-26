@@ -23,7 +23,7 @@ One app that shows every part on one screen, to try them out and see a theme cha
 
 ## Version 0.2: A real settings app
 
-[Tenrin Linux](https://github.com/jupitermission/tenrin-linux)'s Settings, made with Gristle. If it needs a part, Gristle gets it.
+[Tenrin Linux](https://github.com/tenrinlinux/tenrin-linux)'s Settings, made with Gristle. If it needs a part, Gristle gets it.
 
 - [ ] Several pages, with a list to move between them
 - [ ] New parts: scrolling, a question box, and messages for when something goes wrong
