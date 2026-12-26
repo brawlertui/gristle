@@ -7,6 +7,7 @@ pub use ratatui::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
+pub mod page;
 #[cfg(feature = "terminal")]
 pub mod terminal;
 
@@ -249,6 +250,8 @@ pub struct Memory {
     focus: usize,
     parts: usize,
     held: Option<usize>,
+    /// How far down a page is scrolled, when it is too tall to show at once.
+    from: u16,
 }
 
 pub struct Ui<'a> {
@@ -532,7 +535,15 @@ impl Ui<'_> {
             self.input = None;
         }
         self.named(r, part.live, name, note);
-        let at = *value * (wide - 1) / 100;
+        self.track(track, *value);
+        self.text_right(line(r, 0), &format!("{value}%"), self.theme.quiet);
+        before != *value
+    }
+
+    /// A slider's line, filled up to its handle.
+    fn track(&mut self, track: Rect, level: u16) {
+        let wide = track.width;
+        let at = level * wide.saturating_sub(1) / 100;
         self.text(track, &"━".repeat(wide.into()), self.theme.edge);
         self.text(
             Rect { width: at, ..track },
@@ -548,8 +559,6 @@ impl Ui<'_> {
             "█",
             self.theme.text,
         );
-        self.text_right(line(r, 0), &format!("{value}%"), self.theme.quiet);
-        before != *value
     }
 
     /// A box three lines high to type in.
