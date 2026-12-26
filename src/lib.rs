@@ -414,13 +414,13 @@ impl Ui<'_> {
             let row = line(r, i as u16);
             let on = i == *chosen;
             if on {
-                self.fill(row, self.theme.chosen);
-                let mark = if part.live {
-                    self.theme.accent
+                // Grey while the keys are somewhere else.
+                let back = if part.live {
+                    self.theme.chosen
                 } else {
-                    self.theme.quiet
+                    self.theme.raised
                 };
-                self.text(row, "▎", mark);
+                self.fill(row, back);
             }
             let colour = if on { self.theme.text } else { self.theme.soft };
             self.text(
@@ -446,9 +446,7 @@ impl Ui<'_> {
 
     fn named(&mut self, r: Rect, live: bool, name: &str, note: &str) {
         if live {
-            for y in 0..r.height {
-                self.text(line(r, y), "▎", self.theme.accent);
-            }
+            self.fill(r, self.theme.chosen);
         }
         let words = Rect {
             x: r.x + 2,
