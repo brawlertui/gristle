@@ -1,0 +1,20 @@
+[package]
+name = "gristle"
+version = "0.0.0"
+edition = "2024"
+description = "A terminal application framework, for terminal apps that look designed"
+repository = "https://github.com/jupitermission/gristle"
+license = "MIT"
+publish = false
+
+[features]
+default = ["terminal"]
+# Showing an app in a terminal. Leave it out to draw Gristle's parts somewhere else.
+terminal = ["ratatui/crossterm"]
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false, features = ["std", "underline-color", "layout-cache"] }
+
+[[example]]
+name = "parts"
+required-features = ["terminal"]
