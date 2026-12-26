@@ -5,6 +5,7 @@ pub use ratatui::{
     layout::Rect,
     style::{Color, Modifier, Style},
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 #[cfg(feature = "terminal")]
 pub mod terminal;
@@ -231,9 +232,20 @@ pub enum Input {
     Drag(u16, u16),
 }
 
+/// Words an input method is still choosing, as when typing Japanese. A terminal shows these
+/// itself, so only fill them in when drawing somewhere else.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Composing {
+    pub words: String,
+    /// The part being chosen now, counted in bytes. The cursor goes at its end.
+    pub part: std::ops::Range<usize>,
+}
+
 /// What must be remembered between drawings: which part has the keyboard.
 #[derive(Default)]
 pub struct Memory {
+    /// Shown in the text box that has the keyboard, and not part of its words yet.
+    pub composing: Composing,
     focus: usize,
     parts: usize,
     held: Option<usize>,
@@ -301,6 +313,11 @@ pub fn frame(
     ui.fill(whole, theme.window);
     view(&mut ui);
     ui.cursor
+}
+
+/// How many cells these words take up. A Japanese letter or an emoji takes two.
+pub fn wide(words: &str) -> usize {
+    ratatui::text::Span::raw(words).width()
 }
 
 fn inside(r: Rect, x: u16, y: u16) -> bool {
@@ -543,7 +560,14 @@ impl Ui<'_> {
                 words.push(c);
                 true
             }
-            Some(Input::Erase) => words.pop().is_some(),
+            // One letter as you see it, which can be several characters: é, or a flag.
+            Some(Input::Erase) => match words.grapheme_indices(true).next_back() {
+                Some((last, _)) => {
+                    words.truncate(last);
+                    true
+                }
+                None => false,
+            },
             _ => false,
         };
         self.fill(r, self.theme.raised);
@@ -560,10 +584,46 @@ impl Ui<'_> {
             width: r.width.saturating_sub(4),
             ..line(r, 1)
         };
-        self.text(space, words, self.theme.text);
-        if part.live {
-            let typed = (ratatui::text::Span::raw(words.as_str()).width() as u16).min(space.width);
-            self.cursor = Some((space.x + typed, space.y));
+        if !part.live {
+            self.text(space, words, self.theme.text);
+            return changed;
+        }
+        let composing = self.memory.composing.clone();
+        let before = composing.words.grapheme_indices(true);
+        let before = before.take_while(|(at, _)| *at < composing.part.end);
+        let caret = wide(words) + before.map(|(_, letter)| wide(letter)).sum::<usize>();
+        // Words too long for the box slide left, so the cursor always shows.
+        let mut hidden = caret.saturating_sub(usize::from(space.width).saturating_sub(1));
+        let style = Style::new().fg(self.theme.text);
+        let typed = words.graphemes(true).map(|letter| (letter, style));
+        let chosen = composing.words.grapheme_indices(true).map(|(at, letter)| {
+            let line = style
+                .add_modifier(Modifier::UNDERLINED)
+                .underline_color(self.theme.accent);
+            if composing.part.contains(&at) {
+                (letter, line.bg(self.theme.chosen))
+            } else {
+                (letter, line)
+            }
+        });
+        let (mut x, mut slid) = (space.x, 0);
+        for (letter, style) in typed.chain(chosen) {
+            let cells = wide(letter);
+            if hidden > 0 {
+                // A wide letter can go a cell further than needed.
+                hidden = hidden.saturating_sub(cells);
+                slid += cells;
+                continue;
+            }
+            let room = usize::from(space.right().saturating_sub(x));
+            if cells > room {
+                break;
+            }
+            self.buf.set_stringn(x, space.y, letter, room, style);
+            x += cells as u16;
+        }
+        if space.width > 0 {
+            self.cursor = Some((space.x + (caret - slid) as u16, space.y));
         }
         changed
     }
@@ -649,6 +709,62 @@ impl Ui<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Type into a box 10 letters wide, then return what it shows and where the cursor is.
+    fn typed(memory: &mut Memory, words: &mut String, input: Option<Input>) -> (String, u16) {
+        let mut buf = Buffer::empty(Rect::new(0, 0, 14, 3));
+        let cursor = frame(&mut buf, Theme::default(), memory, input, |ui| {
+            ui.field(Rect::new(0, 0, 14, 3), words);
+        });
+        let row = (2..12).map(|x| buf[(x, 1)].symbol()).collect();
+        (row, cursor.expect("the box has the keyboard").0 - 2)
+    }
+
+    #[test]
+    fn erasing_takes_one_whole_letter() {
+        let mut m = Memory::default();
+        // An accent on its own, a family, a flag, a skin colour, and Japanese.
+        for letter in ["e\u{301}", "👨‍👩‍👧", "🇮🇪", "👍🏽", "語", "が"] {
+            let mut words = String::from("a");
+            for c in letter.chars() {
+                typed(&mut m, &mut words, Some(Input::Char(c)));
+            }
+            assert_eq!(words, format!("a{letter}"));
+            typed(&mut m, &mut words, Some(Input::Erase));
+            assert_eq!(words, "a", "after erasing {letter}");
+        }
+        let mut none = String::new();
+        typed(&mut m, &mut none, Some(Input::Erase));
+        assert_eq!(none, "");
+    }
+
+    #[test]
+    fn long_words_keep_the_cursor_in_view() {
+        let mut m = Memory::default();
+        let mut show = |words: &str| typed(&mut m, &mut words.into(), None);
+        assert_eq!(show("123456789"), ("123456789 ".into(), 9));
+        assert_eq!(show("123456789abc"), ("456789abc ".into(), 9));
+        let (row, cursor) = show("日本語日本語");
+        assert_eq!((row.replace(' ', ""), cursor), ("語日本語".into(), 8));
+    }
+
+    #[test]
+    fn words_being_chosen_are_shown_but_not_kept() {
+        let mut m = Memory::default();
+        let mut words = String::from("a");
+        m.composing = Composing {
+            words: "にほん".into(),
+            part: 0..6,
+        };
+        let (row, cursor) = typed(&mut m, &mut words, None);
+        assert_eq!((row.replace(' ', ""), cursor), ("aにほん".into(), 5));
+        assert_eq!(words, "a");
+        // Never trust what an input method sends: this ends inside a letter, or past the end.
+        for (start, end) in [(0, 1), (2, 99), (7, 2)] {
+            m.composing.part = start..end;
+            typed(&mut m, &mut words, None);
+        }
+    }
 
     fn press(memory: &mut Memory, on: &mut bool, level: &mut u16, input: Input) {
         let mut buf = Buffer::empty(Rect::new(0, 0, 50, 4));
