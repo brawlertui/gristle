@@ -1,5 +1,7 @@
 //! Gristle decides what an app looks like and how it behaves.
 //! It draws into a grid of characters and never knows where that grid is shown.
+/// For its own parts, which can be drawn into `Ui::buf`.
+pub use ratatui;
 pub use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -263,9 +265,12 @@ pub struct Ui<'a> {
     pub cursor: Option<(u16, u16)>,
 }
 
-struct Part {
-    live: bool,
-    input: Option<Input>,
+/// A control's place in the Tab order.
+pub struct Part {
+    /// Whether it has the keyboard.
+    pub live: bool,
+    /// What was asked of it, if anything. A press or a drag says which cell.
+    pub input: Option<Input>,
 }
 
 /// Handle one input, then draw what is true afterwards.
@@ -348,7 +353,8 @@ impl Ui<'_> {
     }
 
     /// Claim the next place in the Tab order, and take the input if it is meant for this part.
-    fn part(&mut self, r: Rect) -> Part {
+    /// Every control starts with this, and so can one of your own.
+    pub fn part(&mut self, r: Rect) -> Part {
         let id = self.next;
         self.next += 1;
         let input = match self.input {
@@ -366,6 +372,11 @@ impl Ui<'_> {
             live: self.memory.focus == id,
             input,
         }
+    }
+
+    /// Keep a key for this part, when it would otherwise move the keyboard to another.
+    pub fn keep(&mut self) {
+        self.input = None;
     }
 
     pub fn fill(&mut self, r: Rect, colour: Color) {
@@ -541,7 +552,7 @@ impl Ui<'_> {
     }
 
     /// A slider's line, filled up to its handle.
-    fn track(&mut self, track: Rect, level: u16) {
+    pub fn track(&mut self, track: Rect, level: u16) {
         let wide = track.width;
         let at = level * wide.saturating_sub(1) / 100;
         self.text(track, &"━".repeat(wide.into()), self.theme.edge);

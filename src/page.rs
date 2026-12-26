@@ -11,6 +11,8 @@ pub enum Kind {
     /// One of a group, and whether it is the one in use.
     Choice(bool),
     Button,
+    /// One of your own. The number is what it is set to, and means whatever you like.
+    Own(u16),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,6 +43,11 @@ pub enum Change {
     On(bool),
     /// A choice or a button was picked.
     Picked,
+    /// A key for a control of your own. Up, down and Tab move to another control instead.
+    Key(Input),
+    /// The pointer pressed or dragged in a control of your own: how far across it, and how far
+    /// down, from 0 to 1.
+    At(f32, f32),
 }
 
 /// Something with a page. It is asked for the page again after every change.
@@ -88,6 +95,10 @@ impl Control {
             },
             Kind::Switch(on) => press.then_some(Change::On(!on)),
             Kind::Choice(_) | Kind::Button => press.then_some(Change::Picked),
+            Kind::Own(_) => {
+                let moves = matches!(input, Input::Up | Input::Down | Input::Next | Input::Back);
+                (!moves).then_some(Change::Key(input))
+            }
         }
     }
 
@@ -99,17 +110,176 @@ impl Control {
             Kind::Switch(false) => "Off".into(),
             Kind::Choice(true) => "In use".into(),
             Kind::Choice(false) | Kind::Button => String::new(),
+            Kind::Own(n) => n.to_string(),
         }
     }
 }
 
-/// How a page is drawn. What it does is the same in each.
+/// How a page is drawn. It only draws: moving around, clicks and scrolling are done for it.
+///
+/// Anything left out is done as [`Plain`] does it. To change one thing about another look, call
+/// that look for everything else.
+pub trait Look {
+    /// The widest it should be. A wider screen has space at each side.
+    fn width(&self) -> u16 {
+        u16::MAX
+    }
+    /// How many lines the title takes up. They stay when the rest is scrolled.
+    fn head(&self) -> u16 {
+        3
+    }
+    /// How many lines an item takes up, and how many are left empty after it.
+    fn rows(&self, item: &Item) -> (u16, u16) {
+        Plain::default().rows(item)
+    }
+    /// Where in a slider's lines its track is, so that clicks and drags land on it. The same for
+    /// a control of your own.
+    fn track(&self, r: Rect, control: &Control) -> Rect {
+        Plain::default().track(r, control)
+    }
+    /// `chosen` is which control has the keyboard, counting from 0.
+    fn title(&self, ui: &mut Ui, r: Rect, page: &Page, chosen: Option<usize>) {
+        Plain::default().title(ui, r, page, chosen);
+    }
+    /// `live` is whether it has the keyboard.
+    fn item(&self, ui: &mut Ui, r: Rect, item: &Item, live: bool) {
+        Plain::default().item(ui, r, item, live);
+    }
+}
+
+/// One line for each control.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum Look {
-    #[default]
-    Plain,
-    /// Like the instruments in a 1970s film: blocks, scales, brackets and large numbers.
-    Hud,
+pub struct Plain {
+    /// Empty lines after each control.
+    pub gap: u16,
+}
+
+impl Look for Plain {
+    fn rows(&self, item: &Item) -> (u16, u16) {
+        match item {
+            Item::Heading(_) => (2, 0),
+            Item::Control(_) => (1, self.gap),
+        }
+    }
+    fn track(&self, r: Rect, control: &Control) -> Rect {
+        if !matches!(control.kind, Kind::Slider(_)) {
+            return r;
+        }
+        let words = inset(r);
+        Rect {
+            x: words.right().saturating_sub(25).max(words.x),
+            width: 20.min(words.width),
+            ..line(words, 0)
+        }
+    }
+    fn title(&self, ui: &mut Ui, r: Rect, page: &Page, _: Option<usize>) {
+        ui.title(inset(line(r, 1)), &page.title);
+    }
+    fn item(&self, ui: &mut Ui, r: Rect, item: &Item, live: bool) {
+        let t = ui.theme;
+        let control = match item {
+            Item::Heading(words) => {
+                return ui.text(inset(line(r, 1)), &words.to_uppercase(), t.quiet);
+            }
+            Item::Control(control) => control,
+        };
+        if live {
+            ui.fill(r, t.chosen);
+        }
+        let words = inset(line(r, 0));
+        ui.text(words, &control.name, t.text);
+        ui.text_right(words, &control.note(), t.quiet);
+        if let Kind::Slider(level) = control.kind {
+            ui.track(self.track(r, control), level);
+        }
+    }
+}
+
+/// Like the instruments in a 1970s film: blocks, scales, brackets and large numbers.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Hud;
+
+impl Look for Hud {
+    fn width(&self) -> u16 {
+        // Wider than this, and a name is too far from what it is set to.
+        76
+    }
+    fn head(&self) -> u16 {
+        4
+    }
+    fn rows(&self, item: &Item) -> (u16, u16) {
+        match item {
+            Item::Heading(_) => (3, 0),
+            Item::Control(control) if matches!(control.kind, Kind::Slider(_)) => (3, 1),
+            Item::Control(_) => (1, 0),
+        }
+    }
+    fn track(&self, r: Rect, control: &Control) -> Rect {
+        if !matches!(control.kind, Kind::Slider(_)) {
+            return r;
+        }
+        let words = inset(r);
+        Rect {
+            width: words.width.saturating_sub(16),
+            ..line(words, 1)
+        }
+    }
+    fn title(&self, ui: &mut Ui, r: Rect, page: &Page, chosen: Option<usize>) {
+        let head = inset(line(r, 1));
+        ui.title(head, &spaced(&page.title));
+        if let Some(chosen) = chosen {
+            let place = format!("{:02}/{:02}", chosen + 1, page.controls().count());
+            ui.text_right(head, &place, ui.theme.accent);
+        }
+    }
+    fn item(&self, ui: &mut Ui, r: Rect, item: &Item, live: bool) {
+        let t = ui.theme;
+        let control = match item {
+            Item::Heading(words) => {
+                let row = inset(line(r, 1));
+                ui.text(row, &"─".repeat(row.width.into()), t.edge);
+                return ui.text(row, &format!("{} ", words.to_uppercase()), t.quiet);
+            }
+            Item::Control(control) => control,
+        };
+        if live {
+            ui.fill(r, t.chosen);
+            ui.brackets(r);
+        }
+        let words = inset(r);
+        let ink = if live { t.text } else { t.soft };
+        ui.text(words, &control.name.to_uppercase(), ink);
+        if let Kind::Slider(level) = control.kind {
+            ui.gauge(self.track(r, control), level, live);
+            return ui.digits(words, level);
+        }
+        let on = matches!(control.kind, Kind::Switch(true) | Kind::Choice(true));
+        let ink = if on { t.accent } else { t.quiet };
+        let mark = match control.kind {
+            Kind::Button => "▸",
+            Kind::Own(_) => " ",
+            _ if on => "■",
+            _ => "□",
+        };
+        let note = format!("{mark} {:<6}", control.note().to_uppercase());
+        // Dots lead the eye from the name to what it is set to.
+        let from = crate::wide(&control.name) as u16 + 1;
+        let to = words.width.saturating_sub(crate::wide(&note) as u16 + 1);
+        let dots = Rect {
+            x: words.x + from,
+            width: to.saturating_sub(from),
+            ..words
+        };
+        ui.text(dots, &"·".repeat(dots.width.into()), t.edge);
+        // The lamp keeps its colour, but small words need more to be read on a lit row.
+        ui.text_right(words, &note, if on && live { t.text } else { ink });
+        let lamp = Rect {
+            x: words.right().saturating_sub(crate::wide(&note) as u16),
+            width: 1,
+            ..words
+        };
+        ui.text(lamp.intersection(words), mark, ink);
+    }
 }
 
 /// A block in a gauge that isn't lit: a little of the quiet colour over what is behind it.
@@ -126,110 +296,41 @@ pub fn unlit(theme: &Theme, live: bool) -> Color {
 }
 
 impl Ui<'_> {
-    /// Show a whole page.
-    pub fn page(&mut self, r: Rect, look: Look, screen: &mut dyn Screen) {
-        match look {
-            Look::Plain => self.plain(r, screen),
-            Look::Hud => self.hud(r, screen),
-        }
-    }
-
-    /// Claim a control's place, and do what was asked of it. True while it has the keyboard.
-    fn control(
-        &mut self,
-        r: Rect,
-        track: Rect,
-        control: &Control,
-        screen: &mut dyn Screen,
-    ) -> bool {
-        let part = self.part(r);
-        let change = match (part.input, control.kind) {
-            (Some(Input::Press(x, _) | Input::Drag(x, _)), Kind::Slider(_)) => {
-                (x + 1 >= track.x && x <= track.right()).then(|| Change::Level(level_at(track, x)))
-            }
-            (Some(Input::Press(..)), _) => control.key(Input::Enter),
-            (Some(input), _) => {
-                // Left and right belong to the control, and never move to another.
-                if matches!(input, Input::Left | Input::Right) {
-                    self.input = None;
-                }
-                control.key(input)
-            }
-            (None, _) => None,
-        };
-        if let Some(change) = change {
-            screen.change(control.id, change);
-        }
-        part.live
-    }
-
-    /// One line for each control.
-    fn plain(&mut self, r: Rect, screen: &mut dyn Screen) {
-        let t = self.theme;
+    /// Show a whole page. If it is too tall, it scrolls to the control with the keyboard.
+    pub fn page(&mut self, all: Rect, look: &dyn Look, screen: &mut dyn Screen) {
         let page = screen.page();
-        self.title(inset(line(r, 1)), &page.title);
-        let mut y = 3;
-        for item in &page.items {
-            let control = match item {
-                Item::Heading(words) => {
-                    self.text(inset(line(r, y + 1)), &words.to_uppercase(), t.quiet);
-                    y += 2;
-                    continue;
-                }
-                Item::Control(control) => control,
-            };
-            let row = line(r, y);
-            y += 1;
-            let words = inset(row);
-            let track = Rect {
-                x: words.right().saturating_sub(25),
-                width: 20.min(words.width),
-                ..words
-            };
-            if self.control(row, track, control, screen) {
-                self.fill(row, t.chosen);
-            }
-            self.text(words, &control.name, t.text);
-            self.text_right(words, &control.note(), t.quiet);
-            if let Kind::Slider(level) = control.kind {
-                self.track(track, level);
-            }
-        }
-    }
-
-    fn hud(&mut self, all: Rect, screen: &mut dyn Screen) {
-        let page = screen.page();
-        // Wider than this, and a name is too far from what it is set to.
+        let size = |item: &Item| look.rows(item);
+        let tall = page.items.iter().map(size).map(|(a, b)| a + b).sum::<u16>() + 1;
+        let head = look.head().min(all.height);
+        let high = all.height - head;
+        let short = tall > high && high > 0;
         // The last cell is kept free for showing how far down the page is.
-        let wide = all.width.saturating_sub(1).min(76);
+        let wide = all.width.saturating_sub(short.into()).min(look.width());
         let r = Rect {
             x: all.x + (all.width - wide) / 2,
             width: wide,
             ..all
         };
-        let head = inset(line(r, 1));
-        self.title(head, &spaced(&page.title));
         let first = self.next;
-        let count = page.controls().count();
-        if let Some(chosen) = self.memory.focus.checked_sub(first).filter(|n| *n < count) {
-            let place = format!("{:02}/{count:02}", chosen + 1);
-            self.text_right(head, &place, self.theme.accent);
-        }
+        let chosen = self.memory.focus.checked_sub(first);
+        let chosen = chosen.filter(|n| *n < page.controls().count());
+        look.title(self, Rect { height: head, ..r }, &page, chosen);
         let body = Rect {
-            y: r.y + 3,
-            height: r.height.saturating_sub(3),
+            y: r.y + head,
+            height: high,
             ..r
         };
-        let tall = page.items.iter().map(rows).sum::<u16>() + 1;
-        if tall <= body.height || body.is_empty() {
+        if !short {
             self.memory.from = 0;
-            return self.hud_items(body, &page, screen);
+            return self.items(body, &page, look, screen);
         }
 
         // Too tall to fit, so draw all of it somewhere else, then show the part in view.
-        let spare = tall - body.height;
-        let from = self.memory.focus.saturating_sub(first);
-        let from = follow(&page, from, body.height, self.memory.from).min(spare);
+        let spare = tall - high;
+        let from = chosen.map_or(self.memory.from, |chosen| {
+            follow(&page, look, chosen, high, self.memory.from)
+        });
+        let from = from.min(spare);
         self.memory.from = from;
         let whole = Rect {
             y: 0,
@@ -240,6 +341,7 @@ impl Ui<'_> {
         let input = match self.input {
             Some(Input::Press(x, y)) if !body.contains((x, y).into()) => None,
             Some(Input::Press(x, y)) => Some(Input::Press(x, y - body.y + from)),
+            Some(Input::Drag(x, y)) => Some(Input::Drag(x, y.saturating_sub(body.y) + from)),
             other => other,
         };
         let mut inner = Ui {
@@ -251,20 +353,20 @@ impl Ui<'_> {
             cursor: None,
         };
         inner.fill(whole, inner.theme.window);
-        inner.hud_items(whole, &page, screen);
+        inner.items(whole, &page, look, screen);
         let (next, left) = (inner.next, inner.input);
         self.next = next;
         if input.is_some() && left.is_none() {
             self.input = None;
         }
-        for y in 0..body.height {
+        for y in 0..high {
             for x in body.left()..body.right() {
                 self.buf[(x, body.y + y)] = buf[(x, y + from)].clone();
             }
         }
         // How much there is, and how far down this is.
-        let long = (body.height * body.height / tall).max(1);
-        let top = (body.height - long) * from / spare;
+        let long = (high * high / tall).max(1);
+        let top = (high - long) * from / spare;
         let edge = all.right().saturating_sub(1);
         for y in top..top + long {
             let at = Rect::new(edge, body.y + y, 1, 1);
@@ -272,78 +374,65 @@ impl Ui<'_> {
         }
     }
 
-    fn hud_items(&mut self, r: Rect, page: &Page, screen: &mut dyn Screen) {
-        let t = self.theme;
-        let mut y = 1;
+    fn items(&mut self, r: Rect, page: &Page, look: &dyn Look, screen: &mut dyn Screen) {
+        let mut y = 0;
         for item in &page.items {
-            let control = match item {
-                Item::Heading(words) => {
-                    let row = inset(line(r, y + 1));
-                    let words = format!("{} ", words.to_uppercase());
-                    self.text(row, &"─".repeat(row.width.into()), t.edge);
-                    self.text(row, &words, t.quiet);
-                    y += rows(item);
-                    continue;
-                }
-                Item::Control(control) => control,
-            };
-            let slider = matches!(control.kind, Kind::Slider(_));
-            let part = Rect {
+            let (rows, gap) = look.rows(item);
+            let place = Rect {
                 y: r.y + y,
-                height: if slider { 3 } else { 1 },
+                height: rows,
                 ..r
             }
             .intersection(r);
-            y += rows(item);
-            let words = inset(part);
-            let track = Rect {
-                width: words.width.saturating_sub(16),
-                ..line(words, 1)
+            y += rows + gap;
+            let live = match item {
+                Item::Control(control) => self.control(place, look, control, screen),
+                Item::Heading(_) => false,
             };
-            let live = self.control(part, track, control, screen);
-            if live {
-                self.fill(part, t.chosen);
-                self.brackets(part);
-            }
-            let ink = if live { t.text } else { t.soft };
-            self.text(words, &control.name.to_uppercase(), ink);
-            if let Kind::Slider(level) = control.kind {
-                self.gauge(track, level, live);
-                self.digits(words, level);
-                continue;
-            }
-            let on = matches!(control.kind, Kind::Switch(true) | Kind::Choice(true));
-            let (mark, ink) = if on {
-                ("■", t.accent)
-            } else {
-                ("□", t.quiet)
-            };
-            let note = match control.kind {
-                Kind::Button => format!("▸ {:<6}", ""),
-                _ => format!("{mark} {:<6}", control.note().to_uppercase()),
-            };
-            // Dots lead the eye from the name to what it is set to.
-            let from = crate::wide(&control.name) as u16 + 1;
-            let to = words.width.saturating_sub(crate::wide(&note) as u16 + 1);
-            let dots = Rect {
-                x: words.x + from,
-                width: to.saturating_sub(from),
-                ..words
-            };
-            self.text(dots, &"·".repeat(dots.width.into()), t.edge);
-            // The lamp keeps its colour, but small words need more to be read on a lit row.
-            self.text_right(words, &note, if on && live { t.text } else { ink });
-            let lamp = Rect {
-                x: words.right().saturating_sub(crate::wide(&note) as u16),
-                width: 1,
-                ..words
-            };
-            self.text(lamp.intersection(words), &note, ink);
+            look.item(self, place, item, live);
         }
     }
 
+    /// Claim a control's place, and do what was asked of it. True while it has the keyboard.
+    fn control(
+        &mut self,
+        r: Rect,
+        look: &dyn Look,
+        control: &Control,
+        screen: &mut dyn Screen,
+    ) -> bool {
+        let part = self.part(r);
+        let change = match (part.input, control.kind) {
+            (Some(Input::Press(x, _) | Input::Drag(x, _)), Kind::Slider(_)) => {
+                let track = look.track(r, control);
+                (x + 1 >= track.x && x <= track.right()).then(|| Change::Level(level_at(track, x)))
+            }
+            (Some(Input::Press(x, y) | Input::Drag(x, y)), Kind::Own(_)) => {
+                let part = |at: u16, from: u16, long: u16| {
+                    let last = f32::from(long.saturating_sub(1).max(1));
+                    (f32::from(at.saturating_sub(from)) / last).min(1.)
+                };
+                let r = look.track(r, control);
+                Some(Change::At(part(x, r.x, r.width), part(y, r.y, r.height)))
+            }
+            (Some(Input::Press(..)), _) => control.key(Input::Enter),
+            (Some(input), _) => {
+                // Left and right belong to the control, and never move to another.
+                if matches!(input, Input::Left | Input::Right) {
+                    self.keep();
+                }
+                control.key(input)
+            }
+            (None, _) => None,
+        };
+        if let Some(change) = change {
+            screen.change(control.id, change);
+        }
+        part.live
+    }
+
     /// Corners around what has the keyboard.
-    fn brackets(&mut self, r: Rect) {
+    pub fn brackets(&mut self, r: Rect) {
         let c = self.theme.accent;
         if r.height < 2 {
             self.text(r, "[", c);
@@ -356,7 +445,7 @@ impl Ui<'_> {
     }
 
     /// A row of blocks, with a scale under it.
-    fn gauge(&mut self, r: Rect, level: u16, live: bool) {
+    pub fn gauge(&mut self, r: Rect, level: u16, live: bool) {
         let t = self.theme;
         let lit = (u32::from(level) * u32::from(r.width) + 50) / 100;
         self.text(r, &"▌".repeat(r.width.into()), unlit(&t, live));
@@ -380,7 +469,7 @@ impl Ui<'_> {
     }
 
     /// Numbers three lines high, at the right.
-    fn digits(&mut self, r: Rect, number: u16) {
+    pub fn digits(&mut self, r: Rect, number: u16) {
         // Five rows of three dots for each, from the top.
         const DOTS: [[u8; 5]; 10] = [
             [7, 5, 5, 5, 7],
@@ -415,37 +504,26 @@ impl Ui<'_> {
     }
 }
 
-/// How many lines an item takes up, with the space after it.
-fn rows(item: &Item) -> u16 {
-    match item {
-        Item::Heading(_) => 3,
-        Item::Control(control) if matches!(control.kind, Kind::Slider(_)) => 4,
-        Item::Control(_) => 1,
-    }
-}
-
 /// Where to scroll to so that a control can be seen, moving no further than needed.
-fn follow(page: &Page, chosen: usize, high: u16, from: u16) -> u16 {
-    let (mut y, mut top, mut number) = (1, 0, 0);
+fn follow(page: &Page, look: &dyn Look, chosen: usize, high: u16, from: u16) -> u16 {
+    let (mut y, mut top, mut number) = (0, 0, 0);
     for item in &page.items {
+        let (rows, gap) = look.rows(item);
         match item {
             // A heading belongs with the control under it.
-            Item::Heading(_) => top = y,
-            Item::Control(_) if number == chosen => break,
+            Item::Heading(_) => {}
+            Item::Control(_) if number == chosen => {
+                let from = if chosen == 0 { 0 } else { from.min(top) };
+                return from.max((y + rows + 1).saturating_sub(high));
+            }
             Item::Control(_) => {
                 number += 1;
-                top = y + rows(item);
+                top = y + rows + gap;
             }
         }
-        y += rows(item);
+        y += rows + gap;
     }
-    let end = page
-        .items
-        .iter()
-        .filter(|item| matches!(item, Item::Control(_)));
-    let long = end.clone().nth(chosen).map_or(1, rows);
-    let from = if chosen == 0 { 0 } else { from.min(top) };
-    from.max((y + long + 1).saturating_sub(high))
+    from
 }
 
 /// Inside a row's ends.
@@ -494,7 +572,7 @@ mod tests {
                 let (mut memory, mut volume) = (Memory::default(), Volume(65));
                 for input in [None, Some(Input::Right), Some(Input::Press(3, 5))] {
                     frame(&mut buf, Theme::default(), &mut memory, input, |ui| {
-                        ui.page(ui.area(), Look::Hud, &mut volume)
+                        ui.page(ui.area(), &Hud, &mut volume)
                     });
                 }
                 if wide < 30 || high < 8 {
