@@ -27,6 +27,7 @@ One app that shows every part on one screen, to try them out and see a theme cha
 
 - [ ] Several pages, with a list to move between them
 - [ ] New parts: scrolling, a question box, and messages for when something goes wrong
+- [ ] Text boxes that can select, copy, paste, undo and redo
 - [ ] The same parts can be drawn outside a terminal, by [Rumble](https://github.com/jupitermission/rumble)
 
 ## Version 0.3: Domino
@@ -37,6 +38,17 @@ An app for the start and end of a session: what was I working on, what changed, 
 - [ ] **Changes:** shows what's different in plain English, and saves or sends it only when you ask
 - [ ] **Files:** browses a project, with previews
 - [ ] New parts: tiles, a folder tree and split panels
+- [ ] Tested on throwaway projects, never on someone's real work
+
+## Version 0.4: Strider
+
+An app for the middle of a session: what's running, and where? Domino looks after your projects; Strider looks after what's open.
+
+- [ ] **Check first:** find out what it can reliably see and switch to, starting with tmux and Niri. If the answer is "not enough", it stops here
+- [ ] **Sessions:** lists your open terminals by project. This view only looks
+- [ ] **Jump:** takes you to the one you choose
+- [ ] **Agents:** shows which coding agents are working and which are waiting for you, and says "unknown" when it can't tell
+- [ ] **Workspaces:** opens a project's usual terminals and apps together, only when you ask
 
 ## Later
 
