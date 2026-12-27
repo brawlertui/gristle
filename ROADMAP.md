@@ -13,11 +13,11 @@ The one plan for Gristle. A box is ticked when the thing works, or the decision 
 
 One app that shows the parts on one screen, to try them out and see a theme change.
 
-- [ ] Parts: text, list, input box, button, switch, slider, panel and key hints
+- [x] Parts: text, list, input box, button, switch, slider, panel and key hints
 - [ ] Mouse and keyboard checks for those parts
 - [ ] Saved-picture checks where they help
-- [ ] Themes: one set of colours for the parts
-- [ ] Layout that adapts when the terminal changes size
+- [x] Themes: one set of colours for the parts
+- [x] Layout that adapts when the terminal changes size
 - [ ] Text entry for more than ASCII, including Japanese, once that is checked
 - [ ] The terminal is left as it was found, including after a crash, once that is checked
 - [ ] A short example for each part
