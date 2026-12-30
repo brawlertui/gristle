@@ -40,5 +40,3 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cargo test --no-default-features
 ```
-
-Leave Gristle pull request 11 on hold unless Finn says otherwise.

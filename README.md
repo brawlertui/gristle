@@ -17,7 +17,7 @@ Gristle can also describe a compact page once, for apps that later want the same
 
 ## Try it
 
-It needs Rust.
+It needs a recent version of Rust. It is tested with Rust 1.100.1. No minimum version is declared; the locked version of Ratatui asks for at least 1.88.
 
 ```
 cargo run --example parts
