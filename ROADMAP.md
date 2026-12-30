@@ -48,9 +48,9 @@ A compact form can be described once. Gristle shows it in a terminal, and [Rumbl
 - [ ] More parts: tables, tabs, menus and charts
 - [ ] A starter template, to begin a new app with one command
 - [ ] Checks on macOS
-- [ ] Optional extras when running in [Ruckus](https://github.com/jupitermission/ruckus). Apps still need to work in other terminals
+- [ ] Optional extras when running in Ruckus. Apps still need to work in other terminals
 - [ ] A drawing engine made for both letters and pixels, if Ratatui's grid of letters starts to hold apps back
-- [ ] Used by [Domino](https://github.com/jupitermission/domino) or [Strider](https://github.com/jupitermission/strider) if those apps choose a terminal interface
+- [ ] Used by Domino or Strider if those apps choose a terminal interface
 
 ## Not planned
 
