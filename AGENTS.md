@@ -13,7 +13,7 @@ Gristle is a retired standalone terminal application framework, written in Rust 
 - The gallery in `examples/parts` shows the current parts and themes.
 - Implemented and checked: the gallery parts, the built-in themes, and layout that adapts when the terminal changes size.
 - Still open: mouse and keyboard checks in the repository, saved pictures, Japanese input checks, crash-restore checks, a short example for each part, a newcomer guide, and a custom control example.
-- Do not describe Gristle as a finished framework, or as required by Domino, Strider or Tenrin.
+- Do not describe Gristle as a finished framework, or as required by Domino or Strider.
 
 ## Rules
 
