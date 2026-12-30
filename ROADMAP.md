@@ -1,6 +1,6 @@
 # Roadmap
 
-**Frozen as of 30 December 2026.** The checklist below preserves prior plans and evidence, not an active feature queue. Keep current consumers operational; only separately approved necessary maintenance or migration work may proceed. Bruiser and Brawl are the new independent TUI direction. Archive only after maintained consumers have migrated and Finn approves.
+**Retired as of 30 December 2026.** The checklist below preserves prior plans and evidence, not an active feature queue. Keep current consumers operational; only separately approved necessary maintenance or migration work may proceed. Bruiser and Brawl are the new independent TUI direction. Archive only after maintained consumers have migrated and Finn approves.
 
 ## Decided
 

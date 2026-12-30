@@ -2,7 +2,7 @@
 
 A terminal application framework, for terminal apps that look designed.
 
-**Status: feature development frozen.** This existing Ratatui-based framework is preserved for current consumers. [Bruiser](https://github.com/jupitermission/bruiser) is Jupiter Mission’s independent TUI foundation; Brawl is the planned higher-level library. No migration or archival has occurred. The [roadmap](ROADMAP.md) preserves the prior plan and migration boundary.
+**Status: retired.** This existing Ratatui-based framework is preserved for current consumers. [Bruiser](https://github.com/jupitermission/bruiser) is Jupiter Mission’s independent TUI foundation; Brawl is the planned higher-level library. No migration or archival has occurred. The [roadmap](ROADMAP.md) preserves the prior plan and migration boundary.
 
 ## The idea
 
