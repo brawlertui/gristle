@@ -5,7 +5,7 @@ GitHub is the engineering source of truth for this repository.
 
 ## This product
 
-Gristle is a standalone terminal application framework, written in Rust and built on Ratatui.
+Gristle is a standalone terminal application framework, written in Rust and built on Ratatui. New feature development is frozen. Keep the existing consumer pins and functionality intact; no rewrite, migration, archival or dependency change without separate approval. Bruiser and planned Brawl are the independent replacement direction.
 
 - Standalone terminal apps are the main use.
 - A compact page that Rumble can also show is optional.
