@@ -2,7 +2,7 @@
 
 A terminal application framework, for terminal apps that look designed.
 
-**Status: just begun.** The first parts work, but anything can still change. What comes next is in the [roadmap](ROADMAP.md).
+**Status: feature development frozen.** This existing Ratatui-based framework is preserved for current consumers. [Bruiser](https://github.com/jupitermission/bruiser) is Jupiter Mission’s independent TUI foundation; Brawl is the planned higher-level library. No migration or archival has occurred. The [roadmap](ROADMAP.md) preserves the prior plan and migration boundary.
 
 ## The idea
 
@@ -17,7 +17,7 @@ Gristle can also describe a compact page once, for apps that later want the same
 
 ## Try it
 
-It needs Rust.
+It needs a recent version of Rust. It is tested with Rust 1.100.1. No minimum version is declared; the locked version of Ratatui asks for at least 1.88.
 
 ```
 cargo run --example parts
