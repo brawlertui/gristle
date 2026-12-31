@@ -35,7 +35,7 @@ A small settings-style app, made only with Gristle. If it needs a part, Gristle 
 
 ## Optional: the same compact page in a window
 
-A compact form can be described once. Gristle shows it in a terminal, and [Rumble](https://github.com/jupitermission/rumble) can show it in a window. This is useful for settings pages. It is not how every Gristle app has to be built.
+A compact form can be described once. Gristle shows it in a terminal, and [Rumble](https://github.com/brawlertui/rumble) can show it in a window. This is useful for settings pages. It is not how every Gristle app has to be built.
 
 - [ ] One page with a slider, a switch, a list and a button works the same way in both
 - [ ] The same for a text box, a long page and several pages
