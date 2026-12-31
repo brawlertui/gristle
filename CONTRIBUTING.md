@@ -2,7 +2,7 @@
 
 Thank you for helping with Gristle.
 
-Gristle is a terminal application framework. It is useful on its own. Combining it with other Jupiter Mission products is optional.
+Gristle is a terminal application framework. It is useful on its own. Combining it with other BrawlerTUI projects is optional.
 
 ## How to contribute
 

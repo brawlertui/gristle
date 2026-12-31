@@ -3,7 +3,7 @@ name = "gristle"
 version = "0.0.0"
 edition = "2024"
 description = "A terminal application framework, for terminal apps that look designed"
-repository = "https://github.com/jupitermission/gristle"
+repository = "https://github.com/brawlertui/gristle"
 license = "MIT"
 publish = false
 

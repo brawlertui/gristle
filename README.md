@@ -2,7 +2,7 @@
 
 A terminal application framework, for terminal apps that look designed.
 
-**Status: retired.** This existing Ratatui-based framework is preserved for current consumers. [Bruiser](https://github.com/jupitermission/bruiser) is Jupiter Mission’s independent TUI foundation; Brawl is the planned higher-level library. No migration or archival has occurred. The [roadmap](ROADMAP.md) preserves the prior plan and migration boundary.
+**Status: retired.** This existing Ratatui-based framework is preserved for current consumers. [Bruiser](https://github.com/brawlertui/bruiser) is BrawlerTUI’s independent TUI foundation; [Brawl](https://github.com/brawlertui/brawl) is the widget library built on it, and its first widgets work. No migration or archival has occurred. The [roadmap](ROADMAP.md) preserves the prior plan and migration boundary.
 
 ## The idea
 
@@ -29,7 +29,7 @@ That shows the current parts on one screen. The up and down arrows change the th
 
 Built on [Ratatui](https://ratatui.rs), which draws to the terminal. The themes are the work of [these projects](THEMES.md).
 
-Part of [Jupiter Mission](https://github.com/jupitermission). Gristle can be used without the other Jupiter Mission projects.
+Part of [BrawlerTUI](https://github.com/brawlertui). Gristle can be used without the other BrawlerTUI projects.
 
 ## Licence
 
