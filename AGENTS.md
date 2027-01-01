@@ -5,7 +5,7 @@ GitHub is the engineering source of truth for this repository.
 
 ## This product
 
-Gristle is a retired standalone terminal application framework, written in Rust and built on Ratatui. Keep the existing consumer pins and functionality intact; no rewrite, migration, archival or dependency change without separate approval. Bruiser and Brawl are the independent replacement direction. Both exist, and neither is released. Preserve the Ratatui attribution and licence notices.
+Gristle is a retired standalone terminal application framework, written in Rust and built on Ratatui. Keep the existing consumer pins and functionality intact; no rewrite, migration, archival or dependency change without separate approval. Bruiser and Brawl are the independent replacement direction. Both are published on crates.io, as `brawlertui-bruiser` and `brawlertui-brawl` 0.1.0. Preserve the Ratatui attribution and licence notices.
 
 - Standalone terminal apps are the main use.
 - A compact page that Rumble can also show is optional.
@@ -26,7 +26,7 @@ Gristle is a retired standalone terminal application framework, written in Rust 
 - Preserve approved product names, terminology, identity and scope.
 - Protect experimental branches, uncommitted work and existing test evidence.
 - Use persistent worktrees for substantial implementation.
-- Run engineering checks locally while GitHub Actions allowance is exhausted.
+- Run engineering checks locally. Do not add or trigger GitHub Actions unless Finn asks.
 - Distinguish implemented, verified, unverified and planned functionality.
 - Never present a planned feature as working.
 - Do not publish private handovers or retired strategic ideas as current direction.
